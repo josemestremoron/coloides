@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Los Coloides – Presentación Interactiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#0b1f2e;--teal:#0a8a8a;--teal2:#12b8b8;--mint:#7fe8e8;
+    --gold:#f0a830;--coral:#e85d40;--white:#ffffff;--offwhite:#f2f8f8;
+    --text:#0f2533;--muted:#4a7080;--card:#ffffff;
+    --shadow:0 4px 24px rgba(10,138,138,.13);
+  }
+  html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white);overflow:hidden}
+  
+  /* ── SLIDE CONTAINER ── */
+  #deck{position:relative;width:100vw;height:100vh;overflow:hidden}
+  .slide{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    opacity:0;pointer-events:none;
+    transition:opacity .5s,transform .5s;
+    transform:translateX(60px);
+  }
+  .slide.active{opacity:1;pointer-events:all;transform:translateX(0)}
+  .slide.out{opacity:0;transform:translateX(-60px)}
+
+  /* ── NAV ── */
+  #nav{
+    position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:1rem;z-index:100;
+    background:rgba(11,31,46,.7);backdrop-filter:blur(12px);
+    border:1px solid rgba(18,184,184,.25);border-radius:100px;
+    padding:.5rem 1.25rem;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:rgba(127,232,232,.3);cursor:pointer;transition:.3s}
+  .dot.on{background:var(--teal2);transform:scale(1.3)}
+  #nav button{background:none;border:none;color:var(--mint);font-size:1.3rem;cursor:pointer;padding:0 .25rem;transition:.2s}
+  #nav button:hover{color:var(--white)}
+  #slide-label{font-size:.78rem;color:var(--muted);font-family:'Syne',sans-serif;letter-spacing:.08em;min-width:80px;text-align:center}
+
+  /* ── SHARED SLIDE STYLES ── */
+  .slide-inner{flex:1;display:flex;flex-direction:column;padding:2.5rem 3.5rem 5rem;max-width:1280px;margin:0 auto;width:100%}
+  .chip{display:inline-block;background:rgba(18,184,184,.18);border:1px solid rgba(18,184,184,.4);color:var(--mint);font-size:.7rem;font-family:'Syne',sans-serif;letter-spacing:.12em;padding:.3rem .8rem;border-radius:100px;text-transform:uppercase;margin-bottom:.9rem}
+  .slide-title{font-family:'Syne',sans-serif;font-size:clamp(1.9rem,3.5vw,3rem);font-weight:800;line-height:1.1;color:#ffffff}
+  .slide-title span{color:var(--teal2)}
+  .slide-sub{font-size:1.05rem;color:rgba(255,255,255,.6);margin-top:.5rem;font-weight:300;max-width:600px;line-height:1.6}
+  .card{background:rgba(255,255,255,.05);border:1px solid rgba(18,184,184,.2);border-radius:16px;padding:1.4rem 1.6rem}
+  .card-title{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;color:var(--teal2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.6rem}
+  .tag{display:inline-block;background:rgba(240,168,48,.18);border:1px solid rgba(240,168,48,.4);color:var(--gold);font-size:.7rem;padding:.2rem .6rem;border-radius:6px;font-weight:500;font-family:'Syne',sans-serif}
+
+  /* ══════════════════════════════════════════
+     SLIDE 1 – PORTADA
+  ══════════════════════════════════════════ */
+  #s1{background:var(--navy)}
+  #s1 .slide-inner{justify-content:center;position:relative;overflow:hidden}
+  .s1-bg{position:absolute;inset:0;pointer-events:none}
+  .s1-content{position:relative;z-index:2;max-width:700px}
+  .s1-title{font-family:'Syne',sans-serif;font-size:clamp(2.5rem,5vw,4.2rem);font-weight:800;line-height:1.05;margin-bottom:.6rem}
+  .s1-title em{font-style:normal;color:var(--teal2)}
+  .s1-sub{font-size:1.15rem;color:rgba(255,255,255,.55);max-width:500px;line-height:1.7;margin-bottom:2rem;font-weight:300}
+  .s1-badge{display:flex;gap:.75rem;flex-wrap:wrap}
+  .s1-badge span{background:rgba(18,184,184,.13);border:1px solid rgba(18,184,184,.35);color:var(--mint);font-size:.75rem;padding:.35rem .9rem;border-radius:100px;font-family:'Syne',sans-serif;letter-spacing:.06em}
+  .s1-particle{position:absolute;border-radius:50%;animation:float var(--d) ease-in-out infinite alternate}
+  @keyframes float{0%{transform:translateY(0) scale(1)}100%{transform:translateY(var(--dy)) scale(var(--ds))}}
+
+  /* ══════════════════════════════════════════
+     SLIDE 2 – DEFINICIÓN
+  ══════════════════════════════════════════ */
+  #s2{background:#0d2235}
+  .s2-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.8rem;flex:1}
+  .s2-left{display:flex;flex-direction:column;gap:1rem}
+  .s2-def{background:rgba(10,138,138,.1);border:1px solid rgba(10,138,138,.3);border-radius:16px;padding:1.4rem 1.6rem;font-size:.95rem;color:rgba(255,255,255,.8);line-height:1.7}
+  .s2-def strong{color:var(--teal2)}
+  .s2-scale{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.2rem 1.6rem}
+  .scale-title{font-family:'Syne',sans-serif;font-size:.75rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem}
+  .scale-bar{display:flex;height:32px;border-radius:8px;overflow:hidden;margin-bottom:.5rem}
+  .scale-sol{background:linear-gradient(90deg,#0a8a8a,#12b8b8);flex:1.2;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;color:#fff}
+  .scale-col{background:linear-gradient(90deg,#f0a830,#e85d40);flex:2.5;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;color:#fff;position:relative}
+  .scale-sus{background:linear-gradient(90deg,#5a7080,#9ab0bb);flex:1.3;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;color:#fff}
+  .scale-labels{display:flex;font-size:.65rem;color:var(--muted);justify-content:space-between;padding:0 2px}
+  .s2-bullets{display:flex;flex-direction:column;gap:.7rem;margin-top:.5rem}
+  .bullet-item{display:flex;gap:.8rem;align-items:flex-start;background:rgba(255,255,255,.04);border-radius:12px;padding:.8rem 1rem;border:1px solid rgba(255,255,255,.07)}
+  .bullet-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem}
+  .bi-teal{background:rgba(18,184,184,.2)}
+  .bi-gold{background:rgba(240,168,48,.2)}
+  .bi-coral{background:rgba(232,93,64,.2)}
+  .bullet-text{font-size:.875rem;color:rgba(255,255,255,.75);line-height:1.5}
+  .bullet-text strong{color:#fff;display:block;font-size:.82rem;font-weight:500;margin-bottom:.15rem}
+  .s2-right{position:relative}
+  /* PARTICLE ANIMATION */
+  #particle-canvas{width:100%;height:100%;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(18,184,184,.18)}
+
+  /* ══════════════════════════════════════════
+     SLIDE 3 – TABLA COMPARATIVA
+  ══════════════════════════════════════════ */
+  #s3{background:#091a27}
+  .comp-table{margin-top:1.6rem;flex:1;overflow:hidden}
+  .ct-header{display:grid;grid-template-columns:1.5fr 1fr 1.2fr 1fr;gap:1px;margin-bottom:2px}
+  .ct-row{display:grid;grid-template-columns:1.5fr 1fr 1.2fr 1fr;gap:1px;margin-bottom:1px}
+  .ct-cell{padding:.75rem 1rem;font-size:.85rem;background:rgba(255,255,255,.04);display:flex;align-items:center;border-radius:6px}
+  .ct-cell.hdr{background:rgba(10,138,138,.25);font-family:'Syne',sans-serif;font-weight:700;font-size:.75rem;letter-spacing:.06em;color:var(--mint);border-radius:8px;text-transform:uppercase}
+  .ct-cell.lbl{background:rgba(10,138,138,.12);color:var(--teal2);font-weight:500;font-size:.8rem}
+  .ct-cell.hi{background:rgba(240,168,48,.12);color:var(--gold)}
+  .ct-cell.check{color:#5de8a5;font-size:1rem}
+  .ct-cell.cross{color:var(--coral)}
+  .badge-coloide{background:rgba(240,168,48,.2);color:var(--gold);padding:.15rem .5rem;border-radius:4px;font-size:.7rem;font-weight:600;margin-left:.4rem}
+  .ct-row.animate-in{animation:rowIn .4s ease both}
+  @keyframes rowIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+
+  /* ══════════════════════════════════════════
+     SLIDE 4 – EFECTO TYNDALL
+  ══════════════════════════════════════════ */
+  #s4{background:#081520}
+  .tyndall-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.6rem;flex:1}
+  .tyndall-left{display:flex;flex-direction:column;gap:1rem}
+  .tyndall-demo{border-radius:16px;overflow:hidden;position:relative;height:200px;background:#040e17;border:1px solid rgba(18,184,184,.2);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .tyndall-demo-hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:.8rem;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+  .tyndall-right{display:flex;flex-direction:column;gap:1rem}
+  .ex-item{display:flex;gap:.9rem;align-items:center;background:rgba(255,255,255,.04);border-radius:12px;padding:.8rem 1.1rem;border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:.25s}
+  .ex-item:hover{background:rgba(18,184,184,.1);border-color:rgba(18,184,184,.3)}
+  .ex-icon{font-size:1.5rem;width:40px;text-align:center;flex-shrink:0}
+  .ex-text strong{display:block;font-size:.85rem;color:#fff;font-weight:500}
+  .ex-text span{font-size:.78rem;color:var(--muted);line-height:1.4}
+  .callout{background:rgba(240,168,48,.1);border:1px solid rgba(240,168,48,.35);border-radius:12px;padding:1rem 1.2rem;font-size:.85rem;color:rgba(255,255,255,.8);line-height:1.6}
+  .callout strong{color:var(--gold)}
+
+  /* ══════════════════════════════════════════
+     SLIDE 5 – MOVIMIENTO BROWNIANO
+  ══════════════════════════════════════════ */
+  #s5{background:#0b1a28}
+  .brown-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.6rem;flex:1}
+  .brown-left{display:flex;flex-direction:column;gap:1rem}
+  #brown-canvas{width:100%;height:280px;border-radius:16px;background:#030d15;border:1px solid rgba(18,184,184,.18);cursor:pointer}
+  .brown-controls{display:flex;gap:.8rem;align-items:center}
+  .ctrl-btn{background:rgba(18,184,184,.15);border:1px solid rgba(18,184,184,.35);color:var(--mint);font-size:.78rem;padding:.35rem .85rem;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s}
+  .ctrl-btn:hover{background:rgba(18,184,184,.3)}
+  .ctrl-btn.active{background:rgba(18,184,184,.35);color:#fff}
+  .temp-slider{display:flex;align-items:center;gap:.8rem;font-size:.8rem;color:var(--muted)}
+  .temp-slider input{accent-color:var(--teal2);flex:1}
+  .brown-right{display:flex;flex-direction:column;gap:1rem}
+  .info-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:1.1rem 1.3rem}
+  .info-card h4{font-family:'Syne',sans-serif;font-size:.78rem;color:var(--teal2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.6rem}
+  .info-card p{font-size:.87rem;color:rgba(255,255,255,.72);line-height:1.65}
+  .info-card p strong{color:#fff}
+  .fact-box{background:rgba(18,184,184,.1);border:1px solid rgba(18,184,184,.3);border-radius:12px;padding:.9rem 1.1rem;font-size:.82rem;color:rgba(255,255,255,.8);line-height:1.6}
+  .fact-box strong{color:var(--teal2)}
+
+  /* ══════════════════════════════════════════
+     SLIDE 6 – CLASIFICACIÓN
+  ══════════════════════════════════════════ */
+  #s6{background:#081622}
+  .clas-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem;margin-top:1.5rem}
+  .clas-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:1.1rem;cursor:pointer;transition:.3s;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem;position:relative;overflow:hidden}
+  .clas-card::before{content:'';position:absolute;inset:0;border-radius:14px;opacity:0;transition:.3s;background:var(--accent-bg)}
+  .clas-card:hover::before{opacity:1}
+  .clas-card:hover{border-color:var(--accent-border);transform:translateY(-4px)}
+  .clas-card .clas-icon{font-size:2.2rem;position:relative;z-index:1}
+  .clas-card .clas-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;color:#fff;position:relative;z-index:1}
+  .clas-card .clas-ex{font-size:.72rem;color:var(--muted);position:relative;z-index:1;line-height:1.4}
+  .clas-card .clas-phases{display:flex;gap:.3rem;position:relative;z-index:1;flex-wrap:wrap;justify-content:center}
+  .phase-tag{font-size:.62rem;padding:.15rem .45rem;border-radius:4px;border:1px solid;font-weight:500}
+
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:.3s}
+  .modal.open{opacity:1;pointer-events:all}
+  .modal-box{background:#0f2535;border:1px solid rgba(18,184,184,.35);border-radius:20px;padding:2rem;max-width:440px;width:90%;transform:scale(.93);transition:.3s}
+  .modal.open .modal-box{transform:scale(1)}
+  .modal-icon{font-size:3rem;text-align:center;margin-bottom:.8rem}
+  .modal-title{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:.5rem;text-align:center}
+  .modal-body{font-size:.9rem;color:rgba(255,255,255,.75);line-height:1.7;text-align:center}
+  .modal-close{margin-top:1.3rem;display:block;text-align:center;background:rgba(18,184,184,.2);border:1px solid rgba(18,184,184,.4);color:var(--mint);padding:.5rem 1.4rem;border-radius:100px;cursor:pointer;font-size:.8rem;font-family:'Syne',sans-serif}
+  .quiz-section{margin-top:1.2rem;border-top:1px solid rgba(255,255,255,.1);padding-top:1.1rem}
+  .quiz-title{font-family:'Syne',sans-serif;font-size:.72rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.8rem}
+  .q-item{background:rgba(255,255,255,.04);border-radius:10px;padding:.85rem 1rem;margin-bottom:.5rem;font-size:.82rem;color:rgba(255,255,255,.8);line-height:1.55;border:1px solid rgba(255,255,255,.07)}
+  .q-num{color:var(--teal2);font-weight:600;margin-right:.4rem}
+
+  .curious-bar{margin-top:.8rem;background:rgba(240,168,48,.1);border:1px solid rgba(240,168,48,.3);border-radius:12px;padding:.85rem 1.1rem;font-size:.82rem;color:rgba(255,255,255,.8);line-height:1.6}
+  .curious-bar strong{color:var(--gold)}
+
+  /* progress bar */
+  #progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--teal2));transition:width .5s;z-index:300}
+
+  /* keyboard hint */
+  #keyhint{position:fixed;top:1.5rem;right:1.5rem;font-size:.68rem;color:rgba(127,232,232,.35);font-family:'Syne',sans-serif;letter-spacing:.06em}
+
+  /* animations */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .fade-up{animation:fadeUp .5s ease both}
+  .delay-1{animation-delay:.1s}
+  .delay-2{animation-delay:.2s}
+  .delay-3{animation-delay:.3s}
+  .delay-4{animation-delay:.4s}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="keyhint">← → para navegar</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 1: PORTADA
+═══════════════════════════════════════ -->
+<div id="s1" class="slide active">
+  <div class="slide-inner" style="position:relative;overflow:hidden;justify-content:center">
+
+    <!-- Animated BG particles -->
+    <svg id="s1-bg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">
+      <defs>
+        <radialGradient id="rg1" cx="70%" cy="30%">
+          <stop offset="0%" stop-color="#0a8a8a" stop-opacity=".22"/>
+          <stop offset="100%" stop-color="#0b1f2e" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="rg2" cx="20%" cy="75%">
+          <stop offset="0%" stop-color="#12b8b8" stop-opacity=".12"/>
+          <stop offset="100%" stop-color="#0b1f2e" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#rg1)"/>
+      <rect width="100%" height="100%" fill="url(#rg2)"/>
+      <!-- Grid dots -->
+      <g id="dots" opacity=".18"></g>
+      <!-- Molecule rings -->
+      <g id="rings"></g>
+    </svg>
+
+    <div class="s1-content fade-up">
+      <div class="chip">Ciencias Naturales · Grado 9</div>
+      <h1 class="s1-title">Los <em>coloides:</em><br>sistemas dispersos<br>heterogéneos</h1>
+      <p class="s1-sub">Propiedades, clasificación y aplicaciones — Una exploración visual e interactiva</p>
+      <div class="s1-badge">
+        <span>🔬 Efecto Tyndall</span>
+        <span>⚛ Movimiento browniano</span>
+        <span>🧪 Clasificación</span>
+      </div>
+    </div>
+
+    <!-- Molecule illustration -->
+    <svg style="position:absolute;right:4%;top:50%;transform:translateY(-50%);width:340px;height:340px;pointer-events:none" viewBox="0 0 340 340" aria-hidden="true">
+      <!-- Central big particle -->
+      <circle cx="170" cy="170" r="38" fill="none" stroke="#12b8b8" stroke-width="1.5" opacity=".9"/>
+      <circle cx="170" cy="170" r="26" fill="#0a8a8a" opacity=".6"/>
+      <circle cx="170" cy="170" r="14" fill="#12b8b8" opacity=".85"/>
+      <!-- Orbiting particles -->
+      <g class="orbit1">
+        <circle cx="170" cy="90" r="10" fill="#f0a830" opacity=".8"/>
+        <circle cx="238" cy="205" r="8" fill="#7fe8e8" opacity=".7"/>
+        <circle cx="102" cy="225" r="9" fill="#e85d40" opacity=".75"/>
+      </g>
+      <!-- Orbit rings -->
+      <circle cx="170" cy="170" r="80" fill="none" stroke="#12b8b8" stroke-width=".8" stroke-dasharray="6 4" opacity=".3"/>
+      <circle cx="170" cy="170" r="120" fill="none" stroke="#0a8a8a" stroke-width=".6" stroke-dasharray="4 6" opacity=".2"/>
+      <!-- Small molecules -->
+      <circle cx="90" cy="110" r="5" fill="#7fe8e8" opacity=".5"/>
+      <circle cx="265" cy="130" r="4" fill="#7fe8e8" opacity=".4"/>
+      <circle cx="75" cy="200" r="6" fill="#12b8b8" opacity=".45"/>
+      <circle cx="280" cy="240" r="5" fill="#0a8a8a" opacity=".5"/>
+      <circle cx="200" cy="60" r="4" fill="#f0a830" opacity=".4"/>
+      <circle cx="60" cy="155" r="3.5" fill="#e85d40" opacity=".45"/>
+      <!-- Connection lines -->
+      <line x1="170" y1="170" x2="170" y2="90" stroke="#12b8b8" stroke-width=".8" stroke-dasharray="3 3" opacity=".4"/>
+      <line x1="170" y1="170" x2="238" y2="205" stroke="#12b8b8" stroke-width=".8" stroke-dasharray="3 3" opacity=".4"/>
+      <line x1="170" y1="170" x2="102" y2="225" stroke="#12b8b8" stroke-width=".8" stroke-dasharray="3 3" opacity=".4"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 2: DEFINICIÓN
+═══════════════════════════════════════ -->
+<div id="s2" class="slide">
+  <div class="slide-inner">
+    <div class="chip fade-up">Diapositiva 2</div>
+    <h2 class="slide-title fade-up delay-1">Definición y <span>características</span> generales</h2>
+    <div class="s2-grid">
+      <div class="s2-left">
+        <div class="s2-def fade-up delay-2">
+          Un <strong>coloide</strong> es un sistema formado por dos componentes: la <strong>fase dispersa</strong> (partículas de tamaño intermedio) y el <strong>medio dispersante</strong> (sustancia continua que las contiene).<br><br>
+          El tamaño de las partículas coloidales oscila entre <strong>1 y 1000 nm</strong>, lo que les confiere propiedades únicas, inexistentes en soluciones verdaderas ni en suspensiones.
+        </div>
+        <div class="s2-scale fade-up delay-3">
+          <div class="scale-title">Escala de tamaño de partículas</div>
+          <div class="scale-bar">
+            <div class="scale-sol">Solución<br>&lt;1 nm</div>
+            <div class="scale-col">Coloide<br>1–1000 nm</div>
+            <div class="scale-sus">Suspensión<br>&gt;1000 nm</div>
+          </div>
+          <div class="scale-labels"><span>Iones / moléculas</span><span>Nano-partículas</span><span>Partículas visibles</span></div>
+        </div>
+      </div>
+      <div class="s2-right fade-up delay-2">
+        <div class="card-title" style="margin-bottom:.8rem">Consecuencias del tamaño de partícula</div>
+        <div class="s2-bullets">
+          <div class="bullet-item">
+            <div class="bullet-icon bi-teal">🌊</div>
+            <div class="bullet-text">
+              <strong>No sedimentan por gravedad</strong>
+              La agitación térmica supera la fuerza gravitacional, manteniendo las partículas en movimiento permanente.
+            </div>
+          </div>
+          <div class="bullet-item">
+            <div class="bullet-icon bi-gold">💡</div>
+            <div class="bullet-text">
+              <strong>Dispersan la luz visible (efecto Tyndall)</strong>
+              Su tamaño es comparable a la longitud de onda de la luz, lo que genera dispersión visible.
+            </div>
+          </div>
+          <div class="bullet-item">
+            <div class="bullet-icon bi-coral">🔍</div>
+            <div class="bullet-text">
+              <strong>No son retenidas por filtros comunes</strong>
+              Atraviesan el papel de filtro ordinario, a diferencia de las suspensiones.
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:.8rem;background:rgba(18,184,184,.08);border:1px solid rgba(18,184,184,.2);border-radius:10px;padding:.75rem 1rem;font-size:.8rem;color:rgba(255,255,255,.6);font-style:italic;line-height:1.6">
+          Los coloides son sistemas intermedios entre soluciones verdaderas y suspensiones.
+        </div>
+        <canvas id="particle-canvas" style="height:0;display:none"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 3: TABLA COMPARATIVA
+═══════════════════════════════════════ -->
+<div id="s3" class="slide">
+  <div class="slide-inner">
+    <div class="chip fade-up">Diapositiva 3</div>
+    <h2 class="slide-title fade-up delay-1">Tabla <span>comparativa</span></h2>
+    <div class="comp-table fade-up delay-2">
+      <div class="ct-header">
+        <div class="ct-cell hdr">Característica</div>
+        <div class="ct-cell hdr">Solución verdadera</div>
+        <div class="ct-cell hdr" style="background:rgba(240,168,48,.25);color:var(--gold)">Coloide ★</div>
+        <div class="ct-cell hdr">Suspensión</div>
+      </div>
+      <div class="ct-row" style="animation-delay:.05s">
+        <div class="ct-cell lbl">Tamaño de partícula</div>
+        <div class="ct-cell">&lt; 1 nm</div>
+        <div class="ct-cell hi"><strong>1 – 1000 nm</strong><span class="badge-coloide">intermedio</span></div>
+        <div class="ct-cell">&gt; 1000 nm</div>
+      </div>
+      <div class="ct-row" style="animation-delay:.1s">
+        <div class="ct-cell lbl">Aspecto visual</div>
+        <div class="ct-cell">Transparente</div>
+        <div class="ct-cell hi">Traslúcido u opaco</div>
+        <div class="ct-cell">Turbio / opaco</div>
+      </div>
+      <div class="ct-row" style="animation-delay:.15s">
+        <div class="ct-cell lbl">Efecto Tyndall</div>
+        <div class="ct-cell cross">✗ Ausente</div>
+        <div class="ct-cell hi check">✓ Presente</div>
+        <div class="ct-cell" style="color:var(--muted)">Ausente / débil</div>
+      </div>
+      <div class="ct-row" style="animation-delay:.2s">
+        <div class="ct-cell lbl">Sedimentación</div>
+        <div class="ct-cell check">✗ No sedimenta</div>
+        <div class="ct-cell hi check">✗ No sedimenta</div>
+        <div class="ct-cell cross">✓ Sedimenta</div>
+      </div>
+      <div class="ct-row" style="animation-delay:.25s">
+        <div class="ct-cell lbl">Filtro de papel</div>
+        <div class="ct-cell check">Pasa ✓</div>
+        <div class="ct-cell hi check">Pasa ✓</div>
+        <div class="ct-cell cross">Retenido ✗</div>
+      </div>
+      <div class="ct-row" style="animation-delay:.3s">
+        <div class="ct-cell lbl">Ejemplo</div>
+        <div class="ct-cell">Agua con sal</div>
+        <div class="ct-cell hi">Leche, niebla, gelatina</div>
+        <div class="ct-cell">Agua con arcilla</div>
+      </div>
+    </div>
+
+    <!-- Visual comparison icons -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem">
+      <div style="text-align:center">
+        <svg width="80" height="60" viewBox="0 0 80 60" aria-hidden="true">
+          <rect x="5" y="5" width="70" height="50" rx="8" fill="rgba(18,184,184,.08)" stroke="rgba(18,184,184,.3)" stroke-width="1"/>
+          <text x="40" y="35" text-anchor="middle" fill="rgba(127,232,232,.9)" font-size="22">💧</text>
+        </svg>
+        <div style="font-size:.7rem;color:var(--muted);margin-top:.3rem">Solución</div>
+      </div>
+      <div style="text-align:center">
+        <svg width="80" height="60" viewBox="0 0 80 60" aria-hidden="true">
+          <rect x="5" y="5" width="70" height="50" rx="8" fill="rgba(240,168,48,.1)" stroke="rgba(240,168,48,.4)" stroke-width="1.5"/>
+          <!-- Tyndall beam effect -->
+          <polygon points="15,30 65,15 65,45" fill="rgba(240,168,48,.12)"/>
+          <line x1="15" y1="30" x2="65" y2="30" stroke="rgba(240,168,48,.7)" stroke-width="1.5"/>
+          <circle cx="30" cy="25" r="3" fill="rgba(240,168,48,.6)"/>
+          <circle cx="45" cy="28" r="2.5" fill="rgba(240,168,48,.5)"/>
+          <circle cx="55" cy="32" r="3" fill="rgba(240,168,48,.55)"/>
+        </svg>
+        <div style="font-size:.7rem;color:var(--gold);margin-top:.3rem">Coloide (Tyndall visible)</div>
+      </div>
+      <div style="text-align:center">
+        <svg width="80" height="60" viewBox="0 0 80 60" aria-hidden="true">
+          <rect x="5" y="5" width="70" height="50" rx="8" fill="rgba(90,112,128,.1)" stroke="rgba(90,112,128,.3)" stroke-width="1"/>
+          <circle cx="25" cy="20" r="5" fill="rgba(154,176,187,.5)"/>
+          <circle cx="55" cy="25" r="4" fill="rgba(154,176,187,.4)"/>
+          <circle cx="40" cy="40" r="7" fill="rgba(154,176,187,.55)"/>
+          <circle cx="20" cy="42" r="4.5" fill="rgba(154,176,187,.4)"/>
+          <circle cx="60" cy="44" r="5" fill="rgba(154,176,187,.45)"/>
+        </svg>
+        <div style="font-size:.7rem;color:var(--muted);margin-top:.3rem">Suspensión</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 4: EFECTO TYNDALL
+═══════════════════════════════════════ -->
+<div id="s4" class="slide">
+  <div class="slide-inner">
+    <div class="chip fade-up">Diapositiva 4</div>
+    <h2 class="slide-title fade-up delay-1">Efecto <span>Tyndall</span></h2>
+    <div class="tyndall-grid">
+      <div class="tyndall-left">
+        <!-- Interactive Tyndall simulator -->
+        <div class="tyndall-demo fade-up delay-2" id="tyndall-demo" title="Haz clic para activar/desactivar">
+          <canvas id="tyndall-canvas" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+          <div class="tyndall-demo-hint">▶ Haz clic para activar la luz</div>
+        </div>
+        <div class="card fade-up delay-3" style="font-size:.87rem;color:rgba(255,255,255,.75);line-height:1.65">
+          El <strong style="color:var(--teal2)">efecto Tyndall</strong> ocurre cuando un haz de luz atraviesa un coloide. Las partículas, cuyo tamaño es comparable a la longitud de onda de la luz, actúan como difusores y hacen visible el trayecto del haz.<br><br>
+          Fue descrito por el físico <strong style="color:#fff">John Tyndall</strong> en 1869.
+        </div>
+        <div class="callout fade-up delay-4">
+          <strong>💡 Clave:</strong> El efecto Tyndall permite distinguir un coloide de una solución verdadera — en esta última, las partículas son demasiado pequeñas para dispersar luz.
+        </div>
+      </div>
+      <div class="tyndall-right fade-up delay-2">
+        <div class="card-title">Ejemplos cotidianos <span style="color:var(--muted);font-weight:400">(haz clic para más detalles)</span></div>
+        <div class="ex-item" onclick="showDetail('polvo')">
+          <div class="ex-icon">☀️</div>
+          <div class="ex-text">
+            <strong>Rayo de luz en habitación con polvo</strong>
+            <span>Las partículas de polvo en suspensión dispersan el haz solar, haciéndolo visible.</span>
+          </div>
+        </div>
+        <div class="ex-item" onclick="showDetail('niebla')">
+          <div class="ex-icon">🚗</div>
+          <div class="ex-text">
+            <strong>Faros en la niebla</strong>
+            <span>La niebla es un aerosol: gotitas de agua dispersan la luz de los faros.</span>
+          </div>
+        </div>
+        <div class="ex-item" onclick="showDetail('cielo')">
+          <div class="ex-icon">🌅</div>
+          <div class="ex-text">
+            <strong>Color del atardecer</strong>
+            <span>La atmósfera dispersa la luz de forma diferencial según la longitud de onda.</span>
+          </div>
+        </div>
+        <div class="ex-item" onclick="showDetail('laser')">
+          <div class="ex-icon">🔦</div>
+          <div class="ex-text">
+            <strong>Haz láser en leche diluida</strong>
+            <span>La leche es una emulsión coloidal: el haz queda visible al atravesarla.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 5: MOVIMIENTO BROWNIANO
+═══════════════════════════════════════ -->
+<div id="s5" class="slide">
+  <div class="slide-inner">
+    <div class="chip fade-up">Diapositiva 5</div>
+    <h2 class="slide-title fade-up delay-1">Movimiento <span>browniano</span></h2>
+    <div class="brown-grid">
+      <div class="brown-left">
+        <canvas id="brown-canvas" class="fade-up delay-2"></canvas>
+        <div class="brown-controls fade-up delay-3">
+          <button class="ctrl-btn active" id="btn-play" onclick="toggleBrown()">⏸ Pausar</button>
+          <div class="temp-slider">
+            <span>Temperatura:</span>
+            <input type="range" min="1" max="5" value="3" id="temp-slider" oninput="setTemp(this.value)">
+            <span id="temp-val">Media</span>
+          </div>
+        </div>
+        <div style="font-size:.72rem;color:var(--muted);text-align:center">
+          Partícula coloidal (teal) golpeada por moléculas del medio (puntos blancos)
+        </div>
+      </div>
+      <div class="brown-right fade-up delay-2">
+        <div class="info-card">
+          <h4>¿Qué es?</h4>
+          <p>El <strong>movimiento browniano</strong> es el desplazamiento <strong>aleatorio y continuo</strong> de las partículas coloidales dentro del medio dispersante, causado por los <strong>choques constantes</strong> de las moléculas del medio en agitación térmica.</p>
+        </div>
+        <div class="info-card">
+          <h4>Descubrimiento</h4>
+          <p>Observado por el botánico <strong>Robert Brown</strong> en 1827 al estudiar granos de polen en agua. Su explicación molecular fue desarrollada posteriormente por <strong>Albert Einstein</strong> en 1905.</p>
+        </div>
+        <div class="info-card">
+          <h4>Consecuencia principal</h4>
+          <p>Impide la <strong>sedimentación</strong> de las partículas coloidales: la agitación térmica supera la fuerza gravitacional, otorgando al sistema una <strong>estabilidad cinética duradera</strong>.</p>
+        </div>
+        <div class="fact-box">
+          <strong>→ Resumen:</strong> El movimiento browniano es el mecanismo que garantiza la estabilidad cinética de los sistemas coloidales, al evitar la sedimentación de las partículas dispersas.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 6: CLASIFICACIÓN + REPASO
+═══════════════════════════════════════ -->
+<div id="s6" class="slide">
+  <div class="slide-inner">
+    <div class="chip fade-up">Diapositiva 6</div>
+    <h2 class="slide-title fade-up delay-1">Clasificación de <span>coloides</span> · Repaso</h2>
+    
+    <div class="clas-grid fade-up delay-2">
+      <!-- Emulsión -->
+      <div class="clas-card" style="--accent-bg:rgba(18,184,184,.12);--accent-border:rgba(18,184,184,.5)" onclick="openModal('emulsion')">
+        <div class="clas-icon">🥛</div>
+        <div class="clas-name">Emulsión</div>
+        <div class="clas-phases">
+          <span class="phase-tag" style="background:rgba(18,184,184,.15);border-color:rgba(18,184,184,.4);color:#7fe8e8">Líq</span>
+          <span style="color:var(--muted);font-size:.7rem">en</span>
+          <span class="phase-tag" style="background:rgba(18,184,184,.15);border-color:rgba(18,184,184,.4);color:#7fe8e8">Líq</span>
+        </div>
+        <div class="clas-ex">Leche, mayonesa</div>
+      </div>
+      <!-- Aerosol -->
+      <div class="clas-card" style="--accent-bg:rgba(240,168,48,.1);--accent-border:rgba(240,168,48,.5)" onclick="openModal('aerosol')">
+        <div class="clas-icon">🌫️</div>
+        <div class="clas-name">Aerosol</div>
+        <div class="clas-phases">
+          <span class="phase-tag" style="background:rgba(240,168,48,.15);border-color:rgba(240,168,48,.4);color:var(--gold)">Líq/Sól</span>
+          <span style="color:var(--muted);font-size:.7rem">en</span>
+          <span class="phase-tag" style="background:rgba(240,168,48,.15);border-color:rgba(240,168,48,.4);color:var(--gold)">Gas</span>
+        </div>
+        <div class="clas-ex">Niebla, humo, spray</div>
+      </div>
+      <!-- Espuma -->
+      <div class="clas-card" style="--accent-bg:rgba(232,93,64,.1);--accent-border:rgba(232,93,64,.5)" onclick="openModal('espuma')">
+        <div class="clas-icon">🫧</div>
+        <div class="clas-name">Espuma</div>
+        <div class="clas-phases">
+          <span class="phase-tag" style="background:rgba(232,93,64,.15);border-color:rgba(232,93,64,.4);color:var(--coral)">Gas</span>
+          <span style="color:var(--muted);font-size:.7rem">en</span>
+          <span class="phase-tag" style="background:rgba(232,93,64,.15);border-color:rgba(232,93,64,.4);color:var(--coral)">Líq</span>
+        </div>
+        <div class="clas-ex">Crema batida, espuma de afeitar</div>
+      </div>
+      <!-- Gel -->
+      <div class="clas-card" style="--accent-bg:rgba(127,232,232,.08);--accent-border:rgba(127,232,232,.4)" onclick="openModal('gel')">
+        <div class="clas-icon">🟩</div>
+        <div class="clas-name">Gel</div>
+        <div class="clas-phases">
+          <span class="phase-tag" style="background:rgba(127,232,232,.12);border-color:rgba(127,232,232,.35);color:var(--mint)">Líq</span>
+          <span style="color:var(--muted);font-size:.7rem">en</span>
+          <span class="phase-tag" style="background:rgba(127,232,232,.12);border-color:rgba(127,232,232,.35);color:var(--mint)">Sól</span>
+        </div>
+        <div class="clas-ex">Gelatina, agar-agar</div>
+      </div>
+      <!-- Sol -->
+      <div class="clas-card" style="--accent-bg:rgba(90,112,240,.1);--accent-border:rgba(90,112,240,.5)" onclick="openModal('sol')">
+        <div class="clas-icon">🎨</div>
+        <div class="clas-name">Sol</div>
+        <div class="clas-phases">
+          <span class="phase-tag" style="background:rgba(90,112,240,.15);border-color:rgba(90,112,240,.4);color:#b0bcff">Sól</span>
+          <span style="color:var(--muted);font-size:.7rem">en</span>
+          <span class="phase-tag" style="background:rgba(90,112,240,.15);border-color:rgba(90,112,240,.4);color:#b0bcff">Líq</span>
+        </div>
+        <div class="clas-ex">Pintura, tinta, sangre</div>
+      </div>
+    </div>
+
+    <div class="curious-bar fade-up delay-3">
+      <strong>💡 Dato curioso:</strong> La leche es una emulsión de glóbulos de grasa dispersos en agua; si se deja reposar la crema asciende, pero no sedimenta como lo haría una suspensión.
+    </div>
+
+    <div class="quiz-section fade-up delay-4">
+      <div class="quiz-title">Preguntas de repaso (haz clic en las tarjetas de arriba para ampliar)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem">
+        <div class="q-item"><span class="q-num">1.</span> Explica por qué un coloide no sedimenta por acción de la gravedad.</div>
+        <div class="q-item"><span class="q-num">2.</span> Define el efecto Tyndall e indica en qué tipo de mezcla se presenta y en cuál no.</div>
+        <div class="q-item"><span class="q-num">3.</span> Clasifica: (a) agua con azúcar, (b) niebla matutina, (c) agua con arena. Justifica.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODALS
+═══════════════════════════════════════ -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-icon" id="m-icon">🥛</div>
+    <div class="modal-title" id="m-title"></div>
+    <div class="modal-body" id="m-body"></div>
+    <div class="modal-close" onclick="closeModal()">Cerrar</div>
+  </div>
+</div>
+<div class="modal" id="detail-modal">
+  <div class="modal-box">
+    <div class="modal-icon" id="dm-icon"></div>
+    <div class="modal-title" id="dm-title"></div>
+    <div class="modal-body" id="dm-body"></div>
+    <div class="modal-close" onclick="closeDetailModal()">Cerrar</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     NAV
+═══════════════════════════════════════ -->
+<div id="nav">
+  <button onclick="go(-1)">&#8592;</button>
+  <div class="dot on" onclick="goTo(0)"></div>
+  <div class="dot" onclick="goTo(1)"></div>
+  <div class="dot" onclick="goTo(2)"></div>
+  <div class="dot" onclick="goTo(3)"></div>
+  <div class="dot" onclick="goTo(4)"></div>
+  <div class="dot" onclick="goTo(5)"></div>
+  <div id="slide-label">1 / 6</div>
+  <button onclick="go(1)">&#8594;</button>
+</div>
+
+<script>
+// ─── NAVIGATION ───────────────────────────────────
+const slides = document.querySelectorAll('.slide');
+const dots   = document.querySelectorAll('.dot');
+const label  = document.getElementById('slide-label');
+const prog   = document.getElementById('progress');
+let cur = 0, lock = false;
+
+function goTo(n){
+  if(lock||n===cur||n<0||n>=slides.length)return;
+  lock=true;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('out');
+  setTimeout(()=>{slides[cur].classList.remove('out')},550);
+  cur=n;
+  slides[cur].classList.add('active');
+  dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  label.textContent=(cur+1)+' / '+slides.length;
+  prog.style.width=((cur+1)/slides.length*100)+'%';
+  onEnter(cur);
+  setTimeout(()=>lock=false,550);
+}
+function go(d){goTo(cur+d)}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+  if(e.key==='Escape'){closeModal();closeDetailModal();}
+});
+
+// touch
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{
+  const d=e.changedTouches[0].clientX-tx;
+  if(Math.abs(d)>50)go(d<0?1:-1);
+},{passive:true});
+
+// ─── SLIDE 1: animated dots bg ────────────────────
+(function(){
+  const g=document.getElementById('dots');
+  for(let i=0;i<60;i++){
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',Math.random()*100+'%');
+    c.setAttribute('cy',Math.random()*100+'%');
+    c.setAttribute('r',Math.random()*1.5+0.5);
+    c.setAttribute('fill','#12b8b8');
+    c.style.animation=`float ${3+Math.random()*4}s ease-in-out infinite alternate`;
+    c.style.setProperty('--dy',(Math.random()*10-5)+'px');
+    c.style.setProperty('--ds',''+(.9+Math.random()*.2));
+    c.style.animationDelay=Math.random()*4+'s';
+    g.appendChild(c);
+  }
+})();
+
+// ─── SLIDE 4: TYNDALL SIMULATOR ──────────────────
+let tyndallOn=false;
+let tyndallRaf=null;
+const tDemo=document.getElementById('tyndall-demo');
+const tCanvas=document.getElementById('tyndall-canvas');
+let tc,tw,th2;
+
+function initTyndall(){
+  tc=tCanvas.getContext('2d');
+  tw=tCanvas.offsetWidth;th2=tCanvas.offsetHeight;
+  tCanvas.width=tw;tCanvas.height=th2;
+  drawTyndallOff();
+}
+
+function drawTyndallOff(){
+  if(!tc)return;
+  tc.clearRect(0,0,tw,th2);
+  tc.fillStyle='#040e17';
+  tc.fillRect(0,0,tw,th2);
+  // beaker shape
+  tc.strokeStyle='rgba(18,184,184,.3)';
+  tc.lineWidth=1.5;
+  tc.beginPath();
+  tc.moveTo(tw*.15,th2*.1);tc.lineTo(tw*.1,th2*.92);
+  tc.lineTo(tw*.9,th2*.92);tc.lineTo(tw*.85,th2*.1);
+  tc.stroke();
+  // liquid
+  tc.fillStyle='rgba(10,50,80,.6)';
+  tc.fillRect(tw*.105,th2*.15,tw*.79,th2*.74);
+  // particles scattered
+  for(let i=0;i<40;i++){
+    tc.beginPath();
+    tc.arc(tw*.12+Math.random()*tw*.76,th2*.17+Math.random()*tw*.6,1.5+Math.random()*1.5,0,Math.PI*2);
+    tc.fillStyle='rgba(127,232,232,.25)';
+    tc.fill();
+  }
+  // text
+  tc.fillStyle='rgba(127,232,232,.45)';
+  tc.font='12px DM Sans';
+  tc.textAlign='center';
+  tc.fillText('Haz clic para encender la luz →',tw/2,th2-16);
+}
+
+let particles4=[];
+function initParticles4(){
+  particles4=[];
+  for(let i=0;i<55;i++){
+    particles4.push({
+      x:tw*.12+Math.random()*tw*.76,
+      y:th2*.17+Math.random()*th2*.7,
+      r:1.2+Math.random()*2,
+      bright:Math.random()
+    });
+  }
+}
+
+function drawTyndallOn(){
+  if(!tc)return;
+  tc.clearRect(0,0,tw,th2);
+  tc.fillStyle='#040e17';
+  tc.fillRect(0,0,tw,th2);
+  // beaker
+  tc.strokeStyle='rgba(18,184,184,.4)';
+  tc.lineWidth=1.5;
+  tc.beginPath();
+  tc.moveTo(tw*.15,th2*.1);tc.lineTo(tw*.1,th2*.92);
+  tc.lineTo(tw*.9,th2*.92);tc.lineTo(tw*.85,th2*.1);
+  tc.stroke();
+  // liquid
+  tc.fillStyle='rgba(8,35,60,.85)';
+  tc.fillRect(tw*.105,th2*.15,tw*.79,th2*.74);
+  // beam glow
+  const bx=tw*.0;
+  const by=th2/2;
+  const bw=tw;
+  const bh=th2*.12;
+  const grad=tc.createLinearGradient(bx,0,bx+bw,0);
+  grad.addColorStop(0,'rgba(255,220,80,0)');
+  grad.addColorStop(.08,'rgba(255,220,80,.18)');
+  grad.addColorStop(.5,'rgba(255,200,60,.25)');
+  grad.addColorStop(.92,'rgba(255,180,40,.1)');
+  grad.addColorStop(1,'rgba(255,180,40,0)');
+  tc.fillStyle=grad;
+  tc.fillRect(bx,by-bh/2,bw,bh);
+  // particles lit by beam
+  particles4.forEach(p=>{
+    const inBeam=p.y>th2/2-th2*.1 && p.y<th2/2+th2*.1;
+    const base=inBeam?1:0.08;
+    tc.beginPath();
+    tc.arc(p.x,p.y,p.r,0,Math.PI*2);
+    tc.fillStyle=`rgba(255,200,80,${base*(0.5+p.bright*.5)})`;
+    tc.fill();
+    if(inBeam){
+      tc.beginPath();
+      tc.arc(p.x,p.y,p.r*2.5,0,Math.PI*2);
+      tc.fillStyle=`rgba(255,210,100,${0.07*p.bright})`;
+      tc.fill();
+    }
+  });
+  // flashlight source
+  tc.fillStyle='rgba(255,220,80,.95)';
+  tc.beginPath();
+  tc.arc(14,th2/2,5,0,Math.PI*2);
+  tc.fill();
+  tc.fillStyle='rgba(255,220,80,.2)';
+  tc.beginPath();
+  tc.arc(14,th2/2,14,0,Math.PI*2);
+  tc.fill();
+}
+
+tDemo.addEventListener('click',()=>{
+  tyndallOn=!tyndallOn;
+  tDemo.querySelector('.tyndall-demo-hint').textContent=tyndallOn?'▶ Luz activada — efecto Tyndall visible':'▶ Haz clic para activar la luz';
+  if(tyndallOn){initParticles4();drawTyndallOn();}
+  else{cancelAnimationFrame(tyndallRaf);drawTyndallOff();}
+});
+
+// ─── SLIDE 5: BROWNIAN MOTION ─────────────────────
+const bCanvas=document.getElementById('brown-canvas');
+const bc=bCanvas.getContext('2d');
+let bw,bh3,bRunning=true,bTemp=3;
+let bParticles=[],bMain={x:0,y:0,vx:0,vy:0,trail:[]};
+
+const tempLabels=['Baja','Baja-Media','Media','Alta','Muy alta'];
+document.getElementById('temp-slider').addEventListener('input',function(){
+  bTemp=+this.value;
+  document.getElementById('temp-val').textContent=tempLabels[bTemp-1];
+});
+
+function toggleBrown(){
+  bRunning=!bRunning;
+  const b=document.getElementById('btn-play');
+  b.textContent=bRunning?'⏸ Pausar':'▶ Reanudar';
+  b.classList.toggle('active',bRunning);
+  if(bRunning)brownLoop();
+}
+function setTemp(v){bTemp=+v;}
+
+function initBrown(){
+  bw=bCanvas.offsetWidth;bh3=bCanvas.offsetHeight;
+  bCanvas.width=bw;bCanvas.height=bh3;
+  bMain={x:bw/2,y:bh3/2,vx:0,vy:0,trail:[]};
+  bParticles=[];
+  for(let i=0;i<80;i++){
+    bParticles.push({
+      x:Math.random()*bw,y:Math.random()*bh3,
+      vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,
+      r:1.5+Math.random()*1
+    });
+  }
+}
+
+function drawBrown(){
+  bc.clearRect(0,0,bw,bh3);
+  bc.fillStyle='#030d15';
+  bc.fillRect(0,0,bw,bh3);
+  // grid
+  bc.strokeStyle='rgba(18,184,184,.06)';
+  bc.lineWidth=.5;
+  for(let x=0;x<bw;x+=30){bc.beginPath();bc.moveTo(x,0);bc.lineTo(x,bh3);bc.stroke();}
+  for(let y=0;y<bh3;y+=30){bc.beginPath();bc.moveTo(0,y);bc.lineTo(bw,y);bc.stroke();}
+
+  // trail
+  if(bMain.trail.length>1){
+    bc.beginPath();
+    bc.moveTo(bMain.trail[0].x,bMain.trail[0].y);
+    for(let i=1;i<bMain.trail.length;i++){
+      const p=bMain.trail[i];
+      const a=i/bMain.trail.length*.6;
+      bc.strokeStyle=`rgba(18,184,184,${a})`;
+      bc.lineWidth=1;
+      bc.lineTo(p.x,p.y);bc.stroke();
+      bc.beginPath();bc.moveTo(p.x,p.y);
+    }
+  }
+
+  // small molecules
+  bParticles.forEach(p=>{
+    bc.beginPath();
+    bc.arc(p.x,p.y,p.r,0,Math.PI*2);
+    bc.fillStyle='rgba(200,220,240,.35)';
+    bc.fill();
+  });
+
+  // main colloidal particle
+  bc.beginPath();
+  bc.arc(bMain.x,bMain.y,11,0,Math.PI*2);
+  bc.fillStyle='rgba(10,138,138,.25)';
+  bc.fill();
+  bc.beginPath();
+  bc.arc(bMain.x,bMain.y,8,0,Math.PI*2);
+  bc.fillStyle='#12b8b8';
+  bc.fill();
+  bc.beginPath();
+  bc.arc(bMain.x,bMain.y,4,0,Math.PI*2);
+  bc.fillStyle='#7fe8e8';
+  bc.fill();
+
+  // arrows from closest molecules (collision effect)
+  const close=bParticles.filter(p=>{
+    const d=Math.hypot(p.x-bMain.x,p.y-bMain.y);
+    return d<40;
+  }).slice(0,4);
+  close.forEach(p=>{
+    bc.beginPath();
+    bc.moveTo(p.x,p.y);
+    bc.lineTo(bMain.x+(p.x-bMain.x)*.35,bMain.y+(p.y-bMain.y)*.35);
+    bc.strokeStyle='rgba(127,232,232,.5)';
+    bc.lineWidth=.8;bc.setLineDash([2,3]);
+    bc.stroke();bc.setLineDash([]);
+  });
+}
+
+function updateBrown(){
+  const spd=bTemp*.7;
+  // move small particles
+  bParticles.forEach(p=>{
+    p.vx+=(Math.random()-.5)*.3;
+    p.vy+=(Math.random()-.5)*.3;
+    p.vx=Math.max(-spd,Math.min(spd,p.vx));
+    p.vy=Math.max(-spd,Math.min(spd,p.vy));
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=bw;if(p.x>bw)p.x=0;
+    if(p.y<0)p.y=bh3;if(p.y>bh3)p.y=0;
+    // collision with main
+    const d=Math.hypot(p.x-bMain.x,p.y-bMain.y);
+    if(d<20){
+      const ang=Math.atan2(bMain.y-p.y,bMain.x-p.x);
+      bMain.vx+=Math.cos(ang)*spd*.12;
+      bMain.vy+=Math.sin(ang)*spd*.12;
+    }
+  });
+  // move main particle
+  bMain.vx+=(Math.random()-.5)*spd*.08;
+  bMain.vy+=(Math.random()-.5)*spd*.08;
+  bMain.vx*=.96;bMain.vy*=.96;
+  bMain.x+=bMain.vx;bMain.y+=bMain.vy;
+  if(bMain.x<15)bMain.x=15;if(bMain.x>bw-15)bMain.x=bw-15;
+  if(bMain.y<15)bMain.y=15;if(bMain.y>bh3-15)bMain.y=bh3-15;
+  bMain.trail.push({x:bMain.x,y:bMain.y});
+  if(bMain.trail.length>60)bMain.trail.shift();
+}
+
+function brownLoop(){
+  if(!bRunning)return;
+  updateBrown();drawBrown();
+  requestAnimationFrame(brownLoop);
+}
+
+// ─── MODAL DATA ───────────────────────────────────
+const coloidData={
+  emulsion:{icon:'🥛',title:'Emulsión',body:'<b style="color:#12b8b8">Fase dispersa: Líquido</b> en <b style="color:#12b8b8">medio: Líquido</b><br><br>Dos líquidos inmiscibles donde uno se dispersa en el otro en forma de gotitas. Generalmente requiere un emulsionante para estabilizarse.<br><br><b>Ejemplos:</b> Leche, mayonesa, crema hidratante, mantequilla.'},
+  aerosol:{icon:'🌫️',title:'Aerosol',body:'<b style="color:#f0a830">Fase dispersa: Líquido o sólido</b> en <b style="color:#f0a830">medio: Gas</b><br><br>Partículas sólidas o líquidas dispersadas en un gas. Incluye fenómenos naturales y productos industriales.<br><br><b>Ejemplos:</b> Niebla, humo, spray desinfectante, smog.'},
+  espuma:{icon:'🫧',title:'Espuma',body:'<b style="color:#e85d40">Fase dispersa: Gas</b> en <b style="color:#e85d40">medio: Líquido</b><br><br>Burbujas de gas atrapadas en un líquido o sólido. La tensión superficial y los surfactantes determinan su estabilidad.<br><br><b>Ejemplos:</b> Espuma de afeitar, crema batida, cerveza con espuma.'},
+  gel:{icon:'🟩',title:'Gel',body:'<b style="color:#7fe8e8">Fase dispersa: Líquido</b> en <b style="color:#7fe8e8">medio: Sólido</b><br><br>Red tridimensional sólida que atrapa grandes cantidades de líquido. Presentan comportamiento viscoelástico.<br><br><b>Ejemplos:</b> Gelatina, agar-agar, gel de cabello, hidrogel.'},
+  sol:{icon:'🎨',title:'Sol',body:'<b style="color:#b0bcff">Fase dispersa: Sólido</b> en <b style="color:#b0bcff">medio: Líquido</b><br><br>Partículas sólidas dispersadas en un líquido. El término deriva del latín "solido". Los sols pueden coagularse por cambios de pH o temperatura.<br><br><b>Ejemplos:</b> Pintura, tinta, sangre (plasma + células), almidón en agua.'}
+};
+const detailData={
+  polvo:{icon:'☀️',title:'Luz en habitación con polvo',body:'Cuando un rayo de luz solar entra por una ventana, ilumina las partículas de polvo suspendidas en el aire — un aerosol coloidal. Cada partícula actúa como un pequeño dispersor de luz, haciendo visible el trayecto del haz. Sin partículas, el aire transparente no dispersa la luz y el haz es invisible.'},
+  niebla:{icon:'🚗',title:'Faros en la niebla',body:'La niebla es un aerosol coloidal formado por gotitas microscópicas de agua en el aire. Los faros de un vehículo se "dispersan" al chocar con esas gotitas, haciendo visible el cono de luz. Esto también reduce la visibilidad, ya que la luz dispersada no llega eficientemente a los objetos lejanos.'},
+  cielo:{icon:'🌅',title:'Color del atardecer',body:'La atmósfera terrestre actúa como un sistema coloidal (moléculas y partículas suspendidas). Al atardecer, la luz recorre mayor distancia por la atmósfera, dispersando más intensamente las longitudes de onda cortas (azul) y dejando pasar las largas (rojo, naranja). Por eso el cielo se ve rojizo al amanecer y al atardecer.'},
+  laser:{icon:'🔦',title:'Haz láser en leche diluida',body:'Si se apunta un puntero láser a través de un vaso de leche diluida, el haz queda completamente visible dentro del líquido. La leche es una emulsión coloidal: glóbulos de grasa de tamaño nanométrico dispersan la luz del láser. En agua pura (solución), el mismo haz sería invisible.'}
+};
+
+function openModal(type){
+  const d=coloidData[type];
+  document.getElementById('m-icon').textContent=d.icon;
+  document.getElementById('m-title').textContent=d.title;
+  document.getElementById('m-body').innerHTML=d.body;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function showDetail(type){
+  const d=detailData[type];
+  document.getElementById('dm-icon').textContent=d.icon;
+  document.getElementById('dm-title').textContent=d.title;
+  document.getElementById('dm-body').textContent=d.body;
+  document.getElementById('detail-modal').classList.add('open');
+}
+function closeDetailModal(){document.getElementById('detail-modal').classList.remove('open');}
+
+// close modals on bg click
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.getElementById('detail-modal').addEventListener('click',function(e){if(e.target===this)closeDetailModal();});
+
+// ─── ENTER HANDLERS ───────────────────────────────
+function onEnter(n){
+  if(n===3){
+    setTimeout(()=>{
+      if(!tc){initTyndall();}
+      else{tw=tCanvas.offsetWidth;th2=tCanvas.offsetHeight;tCanvas.width=tw;tCanvas.height=th2;drawTyndallOff();}
+    },200);
+  }
+  if(n===4){
+    setTimeout(()=>{
+      bw=bCanvas.offsetWidth;bh3=bCanvas.offsetHeight;
+      bCanvas.width=bw;bCanvas.height=bh3;
+      initBrown();
+      if(bRunning)brownLoop();
+    },200);
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────
+prog.style.width='16.66%';
+window.addEventListener('resize',()=>{
+  if(cur===3&&tc){tw=tCanvas.offsetWidth;th2=tCanvas.offsetHeight;tCanvas.width=tw;tCanvas.height=th2;if(tyndallOn)drawTyndallOn();else drawTyndallOff();}
+  if(cur===4){bw=bCanvas.offsetWidth;bh3=bCanvas.offsetHeight;bCanvas.width=bw;bCanvas.height=bh3;initBrown();}
+});
+</script>
+</body>
+</html>
